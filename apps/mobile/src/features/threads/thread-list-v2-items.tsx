@@ -98,6 +98,7 @@ import {
   type ThreadListV2Status,
 } from "./threadListV2";
 import { QueuedMessageIcon } from "./queued-message-icon";
+import { RegeneratingTitleText } from "./regenerating-title-text";
 import { shouldRecedeThreadRow } from "./thread-row-emphasis";
 import { ThreadSearchMatchExcerpt } from "./thread-search-match";
 import {
@@ -1566,12 +1567,14 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const rowItemContent: ThreadRowItemContent = {
     environmentId: thread.environmentId,
     title: thread.title,
-    titleClassName: cn(
-      "text-base",
-      !recede && "font-t3-medium",
-      selected ? selectedThreadRowColors.foregroundClassName : rowAppearance.foregroundClassName,
-      isRegeneratingTitle && "opacity-55",
-    ),
+    titleClassName: cn("text-base", !recede && "font-t3-medium"),
+    titleColorClassName: selected
+      ? selectedThreadRowColors.foregroundClassName
+      : rowAppearance.foregroundClassName,
+    titleMutedColorClassName: selected
+      ? selectedThreadRowColors.mutedForegroundClassName
+      : rowAppearance.mutedForegroundClassName,
+    regeneratingTitle: isRegeneratingTitle,
     project: props.project,
     branch: thread.branch,
     issues: thread.issues,
@@ -1760,18 +1763,27 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             </View>
           ) : null}
           <View className="min-w-0 flex-1">
-            <Text
-              className={cn(
-                "text-base",
+            <RegeneratingTitleText
+              regenerating={isRegeneratingTitle}
+              title={thread.title}
+              className="text-base"
+              colorClassName={
                 selected
                   ? selectedThreadRowColors.foregroundClassName
-                  : rowAppearance.mutedForegroundClassName,
-                isRegeneratingTitle && "opacity-55",
-              )}
+                  : rowAppearance.mutedForegroundClassName
+              }
+              mutedColorClassName={
+                selected
+                  ? selectedThreadRowColors.mutedForegroundClassName
+                  : rowAppearance.mutedForegroundClassName
+              }
+              shineColorClassName={
+                selected
+                  ? selectedThreadRowColors.foregroundClassName
+                  : rowAppearance.foregroundClassName
+              }
               numberOfLines={1}
-            >
-              {thread.title}
-            </Text>
+            />
             {providerNameLabel ? (
               <Text
                 className={cn(
@@ -1893,7 +1905,12 @@ export function useThreadRowMetrics() {
 export interface ThreadRowItemContent {
   readonly environmentId: EnvironmentId;
   readonly title: string;
+  /** Font and size classes, without a text colour. */
   readonly titleClassName: string;
+  readonly titleColorClassName: string;
+  /** The title's base colour while it shines during regeneration. */
+  readonly titleMutedColorClassName: string;
+  readonly regeneratingTitle?: boolean;
   readonly project:
     | (Pick<
         ComponentProps<typeof ProjectFavicon>,
@@ -1938,13 +1955,15 @@ export function threadRowItemNode(
   switch (token.id) {
     case "title":
       return (
-        <Text
+        <RegeneratingTitleText
+          regenerating={content.regeneratingTitle === true}
+          title={content.title}
           className={content.titleClassName}
+          colorClassName={content.titleColorClassName}
+          mutedColorClassName={content.titleMutedColorClassName}
           numberOfLines={token.form === "truncate" ? 1 : 2}
           onTextLayout={metrics.onTitleTextLayout}
-        >
-          {content.title}
-        </Text>
+        />
       );
     case "projectIcon":
       return project ? (
