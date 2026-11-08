@@ -109,6 +109,10 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`working section`,
     msg({ context: "settings search keyword" })`new threads`,
     msg({ context: "settings search keyword" })`last project`,
+    msg({ context: "settings search keyword" })`new thread button`,
+    msg({ context: "settings search keyword" })`no project`,
+    msg({ context: "settings search keyword" })`choose a project`,
+    msg({ context: "settings search keyword" })`scratch`,
   ],
   SettingsThreads: [
     msg({ context: "settings search keyword" })`new threads`,
