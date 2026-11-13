@@ -1993,6 +1993,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           />
         }
       >
+        {props.navigationParent === "shelf:working" && topStatus ? (
+          <span
+            aria-hidden
+            data-testid="sidebar-row-status-rail"
+            className={cn(
+              "pointer-events-none absolute inset-y-2.5 left-0.5 z-10 w-0.5 rounded-full bg-current",
+              topStatus.className,
+            )}
+          />
+        ) : null}
         {/* Set through a class, not an inline height: without app CSS (browser tests), the
             unstyled contents would overflow a fixed height onto the next card. */}
         <div
