@@ -26,7 +26,6 @@ import {
   RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts";
-import type { MenuAction } from "@react-native-menu/menu";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { m } from "../../i18n/messages";
@@ -37,7 +36,6 @@ import {
   buildThreadListV2Items,
   buildThreadListV2ListItems,
   getThreadListV2OrderedSection,
-  layoutThreadListV2RowMenuActions,
   resolveThreadListV2SnoozeMenuSelection,
   resolveThreadListV2SwipeActions,
   resolveThreadListV2SnoozePresets,
@@ -121,53 +119,6 @@ describe("resolveThreadListV2SnoozePresetsByEnvironment", () => {
     expect(presets.get(environmentId)).toBe(presets.get(otherDefault));
     expect(presets.get(custom)?.map(({ id }) => id)).toEqual(["after:360", "indefinite"]);
     expect(presets.get(custom)?.[0]?.snoozedUntil).toBe("2026-06-02T06:00:00.000Z");
-  });
-});
-
-describe("layoutThreadListV2RowMenuActions", () => {
-  const actions = (...ids: string[]): MenuAction[] => ids.map((id) => ({ id, title: id }));
-  const leafIds = (items: readonly MenuAction[]): string[] =>
-    items.flatMap((item) => (item.subactions ? leafIds(item.subactions) : [item.id!]));
-
-  it("keeps every action once while nesting iOS secondary actions under More", () => {
-    const full = {
-      direct: actions("new-thread-on-branch", "copy-thread", "copy-thread-id", "settle", "snooze"),
-      reorder: actions("arrange", "move-up", "move-down"),
-      pin: actions("unpin"),
-      secondary: actions("rename", "regenerate-title", "turn-into-project", "archive", "delete"),
-    };
-    const flat = layoutThreadListV2RowMenuActions({ ...full, nested: false });
-    const nested = layoutThreadListV2RowMenuActions({ ...full, nested: true });
-
-    expect(flat.map((action) => action.id)).toEqual(
-      [...full.direct, ...full.reorder, ...full.pin, ...full.secondary].map((action) => action.id),
-    );
-    expect(nested.map((action) => action.id)).toEqual([
-      "new-thread-on-branch",
-      "copy-thread",
-      "copy-thread-id",
-      "settle",
-      "snooze",
-      "unpin",
-      "more",
-    ]);
-    expect(nested.at(-1)?.subactions?.map((action) => action.id)).toEqual([
-      "arrange-menu",
-      "rename",
-      "regenerate-title",
-      "turn-into-project",
-      "archive",
-      "delete",
-    ]);
-    expect(leafIds(nested).toSorted()).toEqual(leafIds(flat).toSorted());
-
-    // Slim rows only offer "Arrange threads…", which needs no submenu of its own.
-    const slim = layoutThreadListV2RowMenuActions({
-      ...full,
-      reorder: actions("arrange"),
-      nested: true,
-    });
-    expect(slim.at(-1)?.subactions?.[0]?.id).toBe("arrange");
   });
 });
 
