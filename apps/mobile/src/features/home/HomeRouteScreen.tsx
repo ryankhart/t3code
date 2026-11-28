@@ -250,7 +250,10 @@ export function HomeRouteScreen() {
           pinnedThreads={
             pinnedDrawer
               ? {
-                  accessibilityLabel: gt`Pinned threads, ${{ count: pinnedAttentionCount }} unread`,
+                  accessibilityLabel:
+                    pinnedAttentionCount > 0
+                      ? gt`Pinned threads, ${{ count: pinnedAttentionCount }} unread`
+                      : gt`Pinned threads`,
                   onPress: pinnedDrawer.open,
                   badgeCount: pinnedAttentionCount,
                 }
