@@ -222,6 +222,7 @@ import { WorkspaceMutationIdProvider } from "./WorkspaceMutationIdProvider";
 import { useThreadTurnSubagents } from "./ThreadAgentsSheet";
 import { ComposerQueuedEditBanner } from "./ComposerQueuedEdit";
 import { useThreadQueuedCount } from "./ThreadQueueControl";
+import { useThreadScheduledTasksLine } from "./ThreadScheduledTasksSheet";
 import { ThreadGuestShareBar } from "./ThreadGuestShareBar";
 import { ThreadSideChatsRow } from "./ThreadSideChatsRow";
 import type { ThreadContentPresentation } from "./threadContentPresentation";
@@ -850,7 +851,15 @@ function ThreadDetailBody(
       },
     };
   })();
-  const statusLines = [backgroundLine, lifecycleLine].filter((line) => line !== null);
+  const scheduledLine = useThreadScheduledTasksLine({
+    environmentId: props.environmentId,
+    threadId: props.selectedThread.id,
+    now: lifecycleNow,
+    ready: contentPresentationKind === "ready",
+  });
+  const statusLines = [scheduledLine, backgroundLine, lifecycleLine].filter(
+    (line) => line !== null,
+  );
   const floatingStatus = ((): FloatingWorkingStatus | null => {
     const connectionStatus = connectionFloatingStatus(
       {
