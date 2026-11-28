@@ -1263,6 +1263,7 @@ export type AgentAwarenessThread = ProjectThreadAwarenessV2Input["thread"] &
     | "archivedAt"
     | "snoozedUntil"
     | "snoozedAt"
+    | "lastVisitedAt"
     | "pendingGuestMessageCount"
     | "activeRunId"
     | "latestRunId"
@@ -9695,6 +9696,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               archivedAt: state.thread.archivedAt,
               snoozedUntil: state.thread.snoozedUntil ?? null,
               snoozedAt: state.thread.snoozedAt ?? null,
+              lastVisitedAt: state.thread.lastVisitedAt ?? null,
               pendingGuestMessageCount: pendingGuestMessageCount(state.thread.guestShare),
               activeRunId: state.activeRunId,
               latestRunId: state.latestRunId,
