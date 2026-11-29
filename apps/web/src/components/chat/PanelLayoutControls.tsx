@@ -1,6 +1,8 @@
 import {
+  PanelBottomDashedIcon,
   PanelBottomIcon,
   PanelRightIcon,
+  PanelTopIcon,
   SquareMenuIcon,
   Maximize2Icon,
   Minimize2Icon,
@@ -10,7 +12,7 @@ import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { cn } from "~/lib/utils";
 
-import type { ThreadPanelPresentation } from "../../rightPanelLayout";
+import { type ThreadPanelPresentation, useStackedRightPanelPosition } from "../../rightPanelLayout";
 import { PopoverCreateHandle, PopoverTrigger } from "../ui/popover";
 import { useMobileSidebarSheetMounted } from "../ui/sidebar";
 import { Toggle } from "../ui/toggle";
@@ -59,6 +61,14 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   onToggleRightPanel,
 }: PanelLayoutControlsProps) {
   const gt = useGT();
+  const stackedRightPanel = useStackedRightPanelPosition();
+  // The terminal toggle already uses the solid bottom panel icon.
+  const RightPanelIcon =
+    stackedRightPanel === "top"
+      ? PanelTopIcon
+      : stackedRightPanel === "bottom"
+        ? PanelBottomDashedIcon
+        : PanelRightIcon;
   const threadPanelToggle = (
     <Toggle
       className="relative shrink-0 [-webkit-app-region:no-drag]"
@@ -142,7 +152,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!rightPanelAvailable}
           >
-            <PanelRightIcon className="size-4" />
+            <RightPanelIcon className="size-4" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}

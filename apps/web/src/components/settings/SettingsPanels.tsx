@@ -546,6 +546,10 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.chatAlignment !== DEFAULT_UNIFIED_SETTINGS.chatAlignment
       ? [gt("Chat alignment")]
       : []),
+    ...(settings.rightPanelNarrowPosition !== DEFAULT_UNIFIED_SETTINGS.rightPanelNarrowPosition ||
+    settings.rightPanelNarrowMaxWidthPx !== DEFAULT_UNIFIED_SETTINGS.rightPanelNarrowMaxWidthPx
+      ? [gt("Side panel in narrow windows")]
+      : []),
     ...(settings.htmlPreviewWidth !== DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth
       ? [gt("HTML preview width")]
       : []),
@@ -773,6 +777,8 @@ export function useSettingsRestore(onRestored?: () => void) {
       chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,
       chatCustomWidthRem: DEFAULT_UNIFIED_SETTINGS.chatCustomWidthRem,
       chatAlignment: DEFAULT_UNIFIED_SETTINGS.chatAlignment,
+      rightPanelNarrowPosition: DEFAULT_UNIFIED_SETTINGS.rightPanelNarrowPosition,
+      rightPanelNarrowMaxWidthPx: DEFAULT_UNIFIED_SETTINGS.rightPanelNarrowMaxWidthPx,
       htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth,
       effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay,
       mathRenderingEnabled: DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled,
