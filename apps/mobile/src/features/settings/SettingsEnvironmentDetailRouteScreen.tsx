@@ -140,8 +140,8 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
             { product: "T3 Code", version: targetVersion },
           )
         : gt(
-            "Install {product} {version}. The server will restart and reconnect. Running threads may be interrupted.",
-            { product: "T3 Code", version: targetVersion },
+            "Install version {version}. The server will restart and reconnect. Running threads may be interrupted.",
+            { version: targetVersion },
           ),
       [
         { text: gt("Cancel"), style: "cancel" },
@@ -298,9 +298,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                       <Text className="text-sm text-foreground-muted">
                         {capabilities?.serverSelfUpdate === "desktop-managed"
                           ? gt("Update the desktop app on this machine.")
-                          : gt("Update and restart {product} on this machine.", {
-                              product: "T3 Code",
-                            })}
+                          : gt("Update and restart the server on this machine.")}
                       </Text>
                     ) : null}
                   </View>
