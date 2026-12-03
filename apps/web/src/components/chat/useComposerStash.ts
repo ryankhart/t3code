@@ -104,6 +104,8 @@ export function useComposerStash(input: {
     threadDraftTarget?: ChatComposerProps["composerDraftTarget"],
   ) => ReadonlyMap<string, string>;
   readonly expandMobileComposer: () => void;
+  /** Custom build: a restored draft was not typed, so it asks for no grey-text completion. */
+  readonly holdPromptCompletion?: (draft: string) => void;
 }) {
   const {
     environmentId,
@@ -130,6 +132,7 @@ export function useComposerStash(input: {
     setComposerTrigger,
     importContextRecords,
     expandMobileComposer,
+    holdPromptCompletion,
   } = input;
   const getComposerDraft = useComposerDraftStore((store) => store.getComposerDraft);
   const setComposerDraftPrompt = useComposerDraftStore((store) => store.setPrompt);
@@ -475,6 +478,7 @@ export function useComposerStash(input: {
     }
 
     if (promptChanged) {
+      holdPromptCompletion?.(promptRef.current);
       window.requestAnimationFrame(() => {
         composerEditorRef.current?.focusAtEnd();
       });

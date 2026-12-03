@@ -218,10 +218,17 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     TextGenerationError,
     S["DecodingServices"] | Scope.Scope
   > {
+    // Custom build: prompt completions run on every typing pause, so like titles they skip the
+    // project's CLAUDE.md chain and hooks, which slow them down and pull them off task.
     const workingDirectory =
-      operation === "generateThreadTitle"
+      operation === "generateThreadTitle" || operation === "completePrompt"
         ? yield* fileSystem
-            .makeTempDirectoryScoped({ prefix: "t3code-claude-title-" })
+            .makeTempDirectoryScoped({
+              prefix:
+                operation === "completePrompt"
+                  ? "t3code-claude-completion-"
+                  : "t3code-claude-title-",
+            })
             .pipe(
               Effect.mapError((cause) =>
                 normalizeCliError("claude", operation, cause, "Failed to create title directory"),

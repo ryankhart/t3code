@@ -162,6 +162,11 @@ import {
 } from "./composerAttachmentInsertion";
 import type { ComposerDraftContextRecords } from "./composerContextPresentation";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import {
+  ComposerGhostCompletionExtension,
+  composerGhostCompletionShown,
+  setComposerGhostCompletion,
+} from "./composerGhostCompletion";
 
 export interface ComposerPromptEditorHandle {
   focus: () => void;
@@ -178,6 +183,8 @@ export interface ComposerPromptEditorHandle {
     contextIds: string[];
   };
   isCaretOnVisualEdge: (edge: "start" | "end") => boolean;
+  /** Grey completion text is on screen right now (read from the editor, not React state). */
+  hasGhostCompletion?: () => boolean;
 }
 
 export interface ComposerPromptEditorProps {
@@ -229,6 +236,10 @@ export interface ComposerPromptEditorProps {
     readClipboard: (plainTextOnly: boolean) => PastedComposerClipboard,
   ) => void;
   editorRef: React.RefObject<ComposerPromptEditorHandle | null>;
+  /** Custom build: grey text after the caret that continues the draft; null shows none. */
+  completion?: string | null;
+  /** Custom build: a click on the completion accepts it. */
+  onAcceptCompletion?: () => void;
 }
 
 export type ComposerCitationCommentRequest = {
@@ -954,6 +965,7 @@ function createComposerExtensions(richText: boolean) {
     ComposerCitationExtension,
     ComposerContextReferenceExtension,
     ComposerChipSelectionExtension,
+    ComposerGhostCompletionExtension,
     ...(richText
       ? [
           ComposerMarkdownSourceExtension,
@@ -1069,6 +1081,8 @@ function ComposerPromptEditorTiptapInner(
     onPaste,
     editorRef,
     restoreFocusRef,
+    completion = null,
+    onAcceptCompletion,
   } = props;
   const richText = !literalText && (richTextEnabled ?? false);
   const clampEditorCursor = (text: string, position: number) =>
@@ -1517,7 +1531,9 @@ function ComposerPromptEditorTiptapInner(
             event.key === "Tab" &&
             !event.metaKey &&
             !event.ctrlKey &&
-            selectionInOneCodeBlock(view.state)
+            selectionInOneCodeBlock(view.state) &&
+            // A plain Tab over grey text accepts it (in the composer's key handler) instead.
+            (event.shiftKey || !composerGhostCompletionShown(view.state))
           ) {
             event.preventDefault();
             event.stopPropagation();
@@ -1933,6 +1949,16 @@ function ComposerPromptEditorTiptapInner(
     if (replacements.length > 0) replaceSkillChips(editor, replacements);
   }, [editor, literalText, modelKeys, skills]);
 
+  const acceptCompletion = useStableCallback(() => onAcceptCompletion?.());
+  const gt = useGT();
+  const completionHint = gt("Press Tab or click to accept");
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pushes the composer's completion into ProseMirror's decoration state
+  useEffect(() => {
+    if (editor) {
+      setComposerGhostCompletion(editor.view, completion, acceptCompletion, completionHint);
+    }
+  }, [editor, completion, acceptCompletion, completionHint]);
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the mounted editor's visible text anchored while its DOM width changes
   useLayoutEffect(() => {
     if (editor) return preserveReadingPosition(editor.view.dom);
@@ -2048,6 +2074,7 @@ function ComposerPromptEditorTiptapInner(
         }
       },
       readSnapshot,
+      hasGhostCompletion: () => (editor ? composerGhostCompletionShown(editor.state) : false),
       isCaretOnVisualEdge: (edge) => {
         const snapshot = readSnapshot();
         if (snapshot.value.length === 0) return true;

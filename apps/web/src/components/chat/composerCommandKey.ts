@@ -104,6 +104,12 @@ export function composerCommandKeyHandler(input: {
    * unchanged, Tab swaps it for the next and Escape hides the buttons.
    */
   readonly promptSuggestionCycle?: ReadonlyArray<string>;
+  /** Custom build: grey text continuing the draft; Tab accepts it and Escape hides it. */
+  readonly promptCompletion?: string | null;
+  readonly acceptPromptCompletion?: () => boolean;
+  readonly dismissPromptCompletion?: (draft: string) => void;
+  /** Holds off grey text for a draft put in whole (a recalled or suggested prompt), not typed. */
+  readonly holdPromptCompletion?: (draft: string) => void;
 }) {
   const {
     keybindings,
@@ -144,6 +150,10 @@ export function composerCommandKeyHandler(input: {
     promptSuggestion,
     dismissPromptSuggestion,
     promptSuggestionCycle = [],
+    promptCompletion = null,
+    acceptPromptCompletion,
+    dismissPromptCompletion,
+    holdPromptCompletion,
   } = input;
 
   // The composer persists across threads. A recall from thread A must not
@@ -203,6 +213,8 @@ export function composerCommandKeyHandler(input: {
     promptHistoryPositionRef.current = step.position
       ? { targetKey: promptHistoryTargetKey, position: step.position }
       : null;
+    // A recalled prompt was already finished; stepping back down to the draft is not.
+    if (step.position) holdPromptCompletion?.(step.prompt);
     replacePromptFromHistory(step.prompt, step.mentions);
     return true;
   };
@@ -256,10 +268,30 @@ export function composerCommandKeyHandler(input: {
       event.keyCode !== 229
     ) {
       const next = promptSuggestionCycle[(cycleIndex + 1) % promptSuggestionCycle.length]!;
+      holdPromptCompletion?.(next);
       return applyPromptReplacement(0, promptRef.current.length, next);
     }
     const { trigger } = resolveActiveComposerTrigger();
     const menuIsActive = !isLiteralPendingAnswer && trigger !== null;
+    if (
+      promptCompletion !== null &&
+      // A caret move hides the grey text in the editor before React's state catches up.
+      (composerEditorRef.current?.hasGhostCompletion?.() ?? false) &&
+      !menuIsActive &&
+      (key === "Tab" || key === "Escape") &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.isComposing &&
+      event.keyCode !== 229
+    ) {
+      if (key === "Escape") {
+        dismissPromptCompletion?.(promptRef.current);
+        return true;
+      }
+      if (acceptPromptCompletion?.()) return true;
+    }
     if (key === "Escape") {
       if (event.isComposing || event.keyCode === 229) return false;
       if (cycleIndex !== -1) {
@@ -310,6 +342,7 @@ export function composerCommandKeyHandler(input: {
       event.keyCode !== 229
     ) {
       // The typing guard must see this draft, so an approval that lands next is not answered with it.
+      holdPromptCompletion?.(acceptedSuggestion);
       return applyPromptReplacement(0, 0, acceptedSuggestion);
     }
     if ((key === "ArrowUp" || key === "ArrowDown") && submissionIntent === null) {

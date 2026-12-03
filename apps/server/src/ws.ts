@@ -254,6 +254,7 @@ import * as UpstreamTake from "./pullRequest/UpstreamTake.ts";
 import * as PullRequestRanking from "./pullRequest/PullRequestRanking.ts";
 import { assertCheckoutIdle } from "./git/sharedCheckoutGuard.ts";
 import * as NextPromptSuggestions from "./orchestration-v2/NextPromptSuggestions.ts";
+import * as PromptCompletion from "./orchestration-v2/PromptCompletion.ts";
 import { refreshPushedPullRequests } from "./git/refreshPushedPullRequests.ts";
 import { linkCreatedPullRequest } from "./git/linkCreatedPullRequest.ts";
 import * as ReviewService from "./review/ReviewService.ts";
@@ -1569,6 +1570,7 @@ export const layerWsRpc = (
     const gitWorkflow = yield* GitWorkflowService.GitWorkflowService;
     const pullRequestRanking = yield* PullRequestRanking.PullRequestRankingService;
     const nextPromptSuggestions = yield* NextPromptSuggestions.NextPromptSuggestionsService;
+    const promptCompletion = yield* PromptCompletion.PromptCompletionService;
     const upstreamTake = yield* UpstreamTake.UpstreamTakeService;
     const review = yield* ReviewService.ReviewService;
     const vcsProvisioning = yield* VcsProvisioningService.VcsProvisioningService;
@@ -2464,6 +2466,13 @@ export const layerWsRpc = (
       [ORCHESTRATION_V2_WS_METHODS.suggestNextPrompts]: (input) =>
         NextPromptSuggestions.suggestForThread(input, {
           suggestions: nextPromptSuggestions,
+          threads: threadManagement,
+          projects: projectStore,
+          serverSettings,
+        }),
+      [ORCHESTRATION_V2_WS_METHODS.completePrompt]: (input) =>
+        PromptCompletion.completeForThread(input, {
+          completion: promptCompletion,
           threads: threadManagement,
           projects: projectStore,
           serverSettings,
